@@ -34,9 +34,11 @@ Then scan the QR code with Expo Go (Android) or the Camera app (iOS), or press `
 
 The API address is worked out in [`src/lib/api.ts`](src/lib/api.ts), in this order:
 
-1. **`EXPO_PUBLIC_API_URL`** from `.env`, if set. Use this for a deployed server, e.g. `https://api.example.com`.
+1. **`EXPO_PUBLIC_API_URL`** from `.env`, if set. Use this for a deployed server, e.g. `https://magic-stream-server.onrender.com`.
 2. Otherwise, **the computer running `expo start`, on port 8080**. Expo knows its LAN address, so a real phone on the same Wi-Fi reaches your local API with no setup.
 3. As a fallback, `http://10.0.2.2:8080` on the Android emulator, or `http://localhost:8080` elsewhere.
+
+Give only the server address: the app adds `/api` itself, because every backend route lives under it (e.g. `GET /api/movies`).
 
 When testing on a real phone, make sure the API listens on all network interfaces (not just `localhost`), your firewall allows port 8080, and the API's `ALLOWED_ORIGINS` permits the request.
 
@@ -90,7 +92,7 @@ src/
 
 ## Security notes
 
-- **Auth tokens never reach JavaScript.** The API sets them as httpOnly cookies, which React Native's networking layer stores and sends automatically. On a `401`, the app calls `/auth/refresh` once, retries the request, and signs the user out if the refresh fails.
+- **Auth tokens never reach JavaScript.** The API sets them as httpOnly cookies, which React Native's networking layer stores and sends automatically. On a `401`, the app calls `/api/auth/refresh` once, retries the request, and signs the user out if the refresh fails.
 - **CSRF:** every request sends `X-Requested-With: XMLHttpRequest`, which the API requires for state-changing requests.
 
 ## Building for release

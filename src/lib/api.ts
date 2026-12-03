@@ -3,14 +3,15 @@ import Constants from 'expo-constants'
 import { Platform } from 'react-native'
 
 /**
- * Where the Go backend lives.
+ * Where the Go backend lives (just the server address, without /api).
  * 1. EXPO_PUBLIC_API_URL from .env, if set (use this for a deployed server).
  * 2. Otherwise, in development, the computer running `expo start` on port 8080.
  *    Expo knows that computer's LAN address, so a real phone on the same Wi-Fi works too.
  */
-function resolveApiUrl(): string {
+function resolveServerUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL
-  if (fromEnv) return fromEnv.replace(/\/$/, '')
+  // Accept the address with or without a trailing /api so it's never doubled.
+  if (fromEnv) return fromEnv.replace(/\/+$/, '').replace(/\/api$/, '')
 
   const host = Constants.expoConfig?.hostUri?.split(':')[0]
   if (host) return `http://${host}:8080`
@@ -19,7 +20,8 @@ function resolveApiUrl(): string {
   return Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://localhost:8080'
 }
 
-export const API_BASE_URL = resolveApiUrl()
+/** Every backend route lives under /api, e.g. GET /api/movies. */
+export const API_BASE_URL = `${resolveServerUrl()}/api`
 
 /**
  * The session lives in httpOnly cookies set by the backend. React Native's
