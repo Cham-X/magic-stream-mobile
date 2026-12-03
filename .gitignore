@@ -44,3 +44,6 @@ example
 
 # real env files (the example is committed)
 .env
+
+# Claude Code local settings
+.claude/
