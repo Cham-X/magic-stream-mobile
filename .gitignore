@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# real env files (the example is committed)
+.env
